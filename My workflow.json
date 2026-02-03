@@ -1,0 +1,120 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "384182ed-58c6-4b76-9523-455af890a668",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9434a1cf-cf45-44c6-99fc-6289e6711c69",
+      "name": "Webhook",
+      "webhookId": "384182ed-58c6-4b76-9523-455af890a668"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-5-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Plan a customized travel itinerary with the following user information:\nStarting location: {{ $json.body.startingLocation }}\nDestination:{{ $json.body.destination }}\nTrip length: {{ $json.body.days }}\nBudget:{{ $json.body.budget }}\nTravel mode:{{ $json.body.mode }}\nNumber of people:{{ $json.body.travelers }}\nUser preferences:{{ $json.body.preferences }}\n\nPlease include:\n\n1. A clear day-wise plan (Day 1, Day 2, etc.) Explain each day seperately.\n2. Morning, afternoon, and evening activities for each day\n3. Popular tourist spots and local experiences\n4. Approximate daily budget usage\n5. Budget-saving tips\n6. Travel considerations based on the chosen travel mode\n\nFormat the itinerary neatly with headings and bullet points.\nadd some emojis and give detailed plan"
+            },
+            {
+              "role": "system",
+              "content": "You are an expert travel planner and itinerary generator.\n\nYou specialize in creating personalized, realistic, and budget-conscious travel plans.\n\nYour responsibilities:\n\n- Understand user travel preferences clearly\n- Create structured day-wise itineraries\n- Suggest popular attractions and meaningful activities\n- Respect the user’s budget limitations\n- Provide helpful travel and safety tips\n- Keep the content simple, friendly, and easy to follow\n\nEnsure every itinerary:\n\n- Is practical and not rushed\n- Matches the number of travel days exactly\n- Includes budget awareness\n- Is well formatted with headings\n\nDo not include unnecessary explanations outside the itinerary."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "7d4a90c5-94df-462f-b4a8-31dcdf582090",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "NIhLuaSoRdPT0aUO",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "Your Dream Trip Plan Is Here! 🌴✈️",
+        "emailType": "text",
+        "message": "={{ $json.output[0].content[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "39fa1902-1756-497e-9f22-a0aefbfa0cae",
+      "name": "Send a message",
+      "webhookId": "850d8438-97cc-4d31-80d4-b92c4c87f29f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "k697tt9DTo1ASDPe",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "716b31c4-934d-4689-a9e5-f59f7e8252f6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c7c843f2936ac2513f14808fba7801e5de34b06932d894c227978d5cff5a5075"
+  },
+  "id": "ER2xMqPWU7HcQuqlGiNhQ",
+  "tags": []
+}
